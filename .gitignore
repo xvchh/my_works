@@ -2,3 +2,4 @@ build/
 install/
 log/
 monitor_log.txt
+.vscode/
