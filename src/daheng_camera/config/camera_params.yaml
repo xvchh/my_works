@@ -1,0 +1,8 @@
+# 顶层 key 必须和 launch 里 Node 的 name= 一致（都是 dxi_camera）
+dxi_camera:
+  ros__parameters:
+    exposure_time: 1000.0     # 曝光时间，单位：微秒
+    fps: 30.0                 # 采集帧率
+    gain: 0.0                 # 增益，单位：dB
+    save_every_n: 30           # 每 N 帧存一张图，0 = 不存
+    out_dir: "/tmp/dxi"        # 存图目录，必须先 mkdir -p /tmp/dxi

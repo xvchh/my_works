@@ -1,0 +1,7 @@
+build/
+install/
+log/
+.vscode/
+*.bak
+*.b2
+*.before_*
