@@ -15,7 +15,7 @@ daheng_camera/
 ├── src/
 │   └── camera.cpp          # 实现：读 yaml → 下发参数 → DQ/QB 连续取帧 → 存图
 ├── config/
-│   └── camera_params.yaml  # 5 个可调参数
+│   └── camera_params.yaml  # 可调参数
 └── launch/
     └── camera.launch.py    # 把 yaml 注入节点
 ```
@@ -28,7 +28,10 @@ daheng_camera/
 | `fps` | 采集帧率 | 30.0 |
 | `gain` | 增益（dB） | 0.0 |
 | `save_every_n` | 每 N 帧存一张图，0 = 不存 | 30 |
-| `out_dir` | 存图目录 | /tmp/dxi |
+| `out_dir` | 存图目录 | `/home/xvch/Desktop/camera_out` |
+| `balance_r` | 白平衡 R 通道系数 | 1.0 |
+| `balance_g` | 白平衡 G 通道系数 | 1.0 |
+| `balance_b` | 白平衡 B 通道系数 | 1.0 |
 
 ## 依赖
 
@@ -39,6 +42,8 @@ daheng_camera/
 ## 编译
 
 ```bash
+mkdir -p ~/task_ws/src
+# 把本包的 daheng_camera 目录放到 ~/task_ws/src/ 下
 cd ~/task_ws
 colcon build --packages-select daheng_camera
 source install/setup.bash
@@ -50,13 +55,23 @@ CMake 会自动在 `/opt/Galaxy`、`/usr/include`、`/usr/local/include`、
 ## 运行
 
 ```bash
-mkdir -p /tmp/dxi
+mkdir -p ~/Desktop/camera_out
 ros2 launch daheng_camera camera.launch.py
 # 或者临时改参数
 ros2 launch daheng_camera camera.launch.py exposure_time:=5000.0 fps:=10.0
 ```
 
 Ctrl+C 正常退出，会打印本段实测帧率。
+
+## 启动后会发生什么
+
+1. 打开设备并打印**型号与序列号**
+2. 打印**已下发的参数**（曝光、帧率、增益、RGB 白平衡）
+3. 每秒打印一次**实测帧率**
+4. 每 `save_every_n` 帧往 `out_dir` 存一张 PNG
+
+存图目录是 `~/Desktop/camera_out`（即 `/home/xvch/Desktop/camera_out`），
+直接打开就能看到图片。
 
 ## 已知限制
 

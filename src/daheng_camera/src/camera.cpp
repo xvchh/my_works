@@ -37,6 +37,22 @@ bool configure(GX_DEV_HANDLE handle, const Config & c, const rclcpp::Logger & lg
     GX_ACQUISITION_FRAME_RATE_MODE_ON), "打开帧率控制", lg)) {return false;}//打开帧率控制开关
   if (!gx_ok(GXSetFloat(handle, GX_FLOAT_ACQUISITION_FRAME_RATE, c.fps),
     "设置帧率", lg)) {return false;}//设帧率
+
+  // 白平衡：先关自动，再逐通道设置 R/G/B 的比值
+  if (!gx_ok(GXSetEnum(handle, GX_ENUM_BALANCE_WHITE_AUTO, GX_BALANCE_WHITE_AUTO_OFF),
+    "关闭自动白平衡", lg)) {return false;}
+  if (!gx_ok(GXSetEnum(handle, GX_ENUM_BALANCE_RATIO_SELECTOR, GX_BALANCE_RATIO_SELECTOR_RED),
+    "选择 R 通道", lg)) {return false;}
+  if (!gx_ok(GXSetFloat(handle, GX_FLOAT_BALANCE_RATIO, c.balance_r),
+    "设置 R 白平衡", lg)) {return false;}
+  if (!gx_ok(GXSetEnum(handle, GX_ENUM_BALANCE_RATIO_SELECTOR, GX_BALANCE_RATIO_SELECTOR_GREEN),
+    "选择 G 通道", lg)) {return false;}
+  if (!gx_ok(GXSetFloat(handle, GX_FLOAT_BALANCE_RATIO, c.balance_g),
+    "设置 G 白平衡", lg)) {return false;}
+  if (!gx_ok(GXSetEnum(handle, GX_ENUM_BALANCE_RATIO_SELECTOR, GX_BALANCE_RATIO_SELECTOR_BLUE),
+    "选择 B 通道", lg)) {return false;}
+  if (!gx_ok(GXSetFloat(handle, GX_FLOAT_BALANCE_RATIO, c.balance_b),
+    "设置 B 白平衡", lg)) {return false;}
   return true;
 }
 }  // namespace daheng_camera
@@ -63,8 +79,14 @@ int main(int argc, char ** argv)//ROS 程序标准入口
   cfg.gain_db      = node->declare_parameter<double>("gain", 0.0);
   cfg.save_every_n = node->declare_parameter<int>("save_every_n", 30);
   cfg.out_dir      = node->declare_parameter<std::string>("out_dir", ".");
-  RCLCPP_INFO(lg, "yaml: exposure=%.1f us, fps=%.1f, gain=%.2f dB, save_every_n=%d, out_dir=%s",
-    cfg.exposure_us, cfg.fps, cfg.gain_db, cfg.save_every_n, cfg.out_dir.c_str());//确认yaml也没有生效
+  cfg.balance_r    = node->declare_parameter<double>("balance_r", 1.0);
+  cfg.balance_g    = node->declare_parameter<double>("balance_g", 1.0);
+  cfg.balance_b    = node->declare_parameter<double>("balance_b", 1.0);
+  RCLCPP_INFO(lg,
+    "yaml: exposure=%.1f us, fps=%.1f, gain=%.2f dB, save_every_n=%d, out_dir=%s, "
+    "balance R=%.2f G=%.2f B=%.2f",
+    cfg.exposure_us, cfg.fps, cfg.gain_db, cfg.save_every_n, cfg.out_dir.c_str(),
+    cfg.balance_r, cfg.balance_g, cfg.balance_b);
 
   //打开设备
   GX_DEV_HANDLE handle = nullptr; //相机句柄
